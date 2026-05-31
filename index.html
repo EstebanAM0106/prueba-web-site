@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculadora Rust + Wasm</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #2b2b2b;
+        color: white;
+      }
+      .calculator {
+        background: #3c3c3c;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        text-align: center;
+      }
+      input,
+      select,
+      button {
+        padding: 0.5rem;
+        margin: 0.5rem;
+        font-size: 1rem;
+        border-radius: 4px;
+        border: none;
+      }
+      button {
+        background-color: #f74c00;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      button:hover {
+        background-color: #d84300;
+      }
+      #resultado {
+        margin-top: 1rem;
+        font-size: 1.5rem;
+        color: #4caf50;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="calculator">
+      <h2>Calculadora WebAssembly</h2>
+      <input type="number" id="num1" step="any" placeholder="Número 1" />
+      <select id="op">
+        <option value="add">+</option>
+        <option value="sub">-</option>
+        <option value="mul">*</option>
+        <option value="div">/</option>
+      </select>
+      <input type="number" id="num2" step="any" placeholder="Número 2" />
+      <br />
+      <button id="btn-calcular">Calcular</button>
+      <div id="resultado"></div>
+    </div>
+
+    <script type="module">
+      // Importamos el puente JS que generó wasm-pack
+      import init, { calcular } from "./pkg/calculadora_wasm.js";
+
+      async function run() {
+        // Inicializamos el módulo WebAssembly
+        await init();
+
+        document
+          .getElementById("btn-calcular")
+          .addEventListener("click", () => {
+            const num1 = parseFloat(document.getElementById("num1").value);
+            const num2 = parseFloat(document.getElementById("num2").value);
+            const op = document.getElementById("op").value;
+            const resultDiv = document.getElementById("resultado");
+
+            if (isNaN(num1) || isNaN(num2)) {
+              resultDiv.innerText = "Por favor, ingresa ambos números.";
+              resultDiv.style.color = "#ff5252";
+              return;
+            }
+
+            // ¡Llamamos a la función de Rust directamente desde JS!
+            const resultadoRust = calcular(num1, num2, op);
+
+            resultDiv.innerText = "Resultado: " + resultadoRust;
+            resultDiv.style.color = resultadoRust.includes("Error")
+              ? "#ff5252"
+              : "#4CAF50";
+          });
+      }
+
+      run();
+    </script>
+  </body>
+</html>
